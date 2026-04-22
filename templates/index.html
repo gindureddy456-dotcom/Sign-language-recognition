@@ -1,0 +1,355 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language Recognition System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+
+        .section h2 i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+
+        .detection-section {
+            text-align: center;
+        }
+
+        .detected-sign {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confidence {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn.secondary:hover {
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn.success:hover {
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .word-builder {
+            text-align: center;
+        }
+
+        .formed-word {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: white;
+            border-radius: 10px;
+            padding: 10px 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 5px solid #2196f3;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .instructions li i {
+            margin-right: 10px;
+            color: #2196f3;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .detected-sign {
+                font-size: 2.5rem;
+            }
+
+            .formed-word {
+                font-size: 2rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sign Language Recognition System</h1>
+            <p>Real-time gesture recognition powered by AI</p>
+        </div>
+
+        <div class="content">
+            <div class="section detection-section">
+                <h2><i class="fas fa-video"></i> Live Detection</h2>
+                <div class="detected-sign" id="detected-sign">--</div>
+                <div class="confidence" id="confidence">Confidence: --%</div>
+                <div class="button-group">
+                    <a href="/start" class="btn"><i class="fas fa-play"></i> Start Camera</a>
+                    <button class="btn secondary" onclick="stopCamera()"><i class="fas fa-stop"></i> Stop Camera</button>
+                </div>
+            </div>
+
+            <div class="section word-builder">
+                <h2><i class="fas fa-keyboard"></i> Word Builder</h2>
+                <div class="formed-word" id="formed-word">--</div>
+                <div class="button-group">
+                    <button class="btn success" onclick="addLetter()"><i class="fas fa-plus"></i> Add Letter</button>
+                    <button class="btn secondary" onclick="clearWord()"><i class="fas fa-trash"></i> Clear</button>
+                    <button class="btn" onclick="speakWord()"><i class="fas fa-volume-up"></i> Speak</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2><i class="fas fa-history"></i> History</h2>
+                <div class="history" id="history">
+                    <!-- Last 5 detected letters will be added here -->
+                </div>
+            </div>
+
+            <div class="section instructions">
+                <h2><i class="fas fa-info-circle"></i> Instructions</h2>
+                <ul>
+                    <li><i class="fas fa-hand-paper"></i> Keep your hand clearly visible to the camera</li>
+                    <li><i class="fas fa-lightbulb"></i> Ensure good lighting for better recognition</li>
+                    <li><i class="fas fa-user"></i> Show only one hand at a time</li>
+                    <li><i class="fas fa-clock"></i> Hold the gesture steady for 1-2 seconds</li>
+                    <li><i class="fas fa-smile"></i> Position yourself 1-2 feet from the camera</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 Sign Language Recognition System | Built with Flask & TensorFlow</p>
+    </div>
+
+    <script>
+        let currentWord = '';
+        let history = [];
+
+        function updateDetection(sign, confidence) {
+            document.getElementById('detected-sign').textContent = sign;
+            document.getElementById('confidence').textContent = `Confidence: ${confidence}%`;
+        }
+
+        function addLetter() {
+            const sign = document.getElementById('detected-sign').textContent;
+            if (sign !== '--' && sign.length === 1) {
+                currentWord += sign;
+                document.getElementById('formed-word').textContent = currentWord;
+                addToHistory(sign);
+            }
+        }
+
+        function clearWord() {
+            currentWord = '';
+            document.getElementById('formed-word').textContent = '--';
+        }
+
+        function speakWord() {
+            if (currentWord) {
+                const utterance = new SpeechSynthesisUtterance(currentWord);
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function addToHistory(letter) {
+            history.unshift(letter);
+            if (history.length > 5) {
+                history.pop();
+            }
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('history');
+            historyContainer.innerHTML = '';
+            history.forEach(letter => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.textContent = letter;
+                historyContainer.appendChild(item);
+            });
+        }
+
+        function stopCamera() {
+            // This would need backend support to stop the camera process
+            alert('Camera stop functionality requires backend implementation');
+        }
+
+        // Simulate detection updates (replace with real-time data from backend)
+        setInterval(() => {
+            // This is just for demo - in real app, get data from Flask route
+            const signs = ['A', 'B', 'C', 'D', 'E', 'F'];
+            const randomSign = signs[Math.floor(Math.random() * signs.length)];
+            const randomConfidence = Math.floor(Math.random() * 40) + 60; // 60-99%
+            updateDetection(randomSign, randomConfidence);
+        }, 3000);
+    </script>
+</body>
+</html>
+</html>
